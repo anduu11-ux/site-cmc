@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMC Construct</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Montserrat', sans-serif;
+      background: #111;
+    }
+
+    /* ── Page wrapper — allows scrolling past hero ── */
+    .page {
+      overflow-y: auto;
+      overflow-x: hidden;
+      height: 100vh;
+      scroll-behavior: smooth;
+    }
+
+    /* ════════════════════════════════
+       HERO SECTION
+    ════════════════════════════════ */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 24px;
+    }
+
+    /* Background slideshow */
+    .slides {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.6s ease-in-out;
+    }
+
+    .slide:nth-child(1) { background-image: url('photo1.jpg'); }
+    .slide:nth-child(2) { background-image: url('photo2.jpg'); }
+    .slide:nth-child(3) { background-image: url('photo3.jpg'); }
+    .slide:nth-child(4) { background-image: url('photo4.jpg'); }
+
+    .slide.active { opacity: 1; }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.45) 0%,
+        rgba(0,0,0,0.20) 40%,
+        rgba(0,0,0,0.65) 100%
+      );
+    }
+
+    /* Hero content */
+    .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo-line {
+      display: flex;
+       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+
+    .logo-icon {
+      width: 350px;
+      height: 350px;
+      opacity: 0.95;
+    }
+
+    .brand {
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #fff;
+      text-transform: uppercase;
+      text-shadow: 0 2px 24px rgba(0,0,0,0.5);
+      line-height: 1;
+    }
+
+    .tagline {
+      font-size: clamp(0.8rem, 1.6vw, 1.05rem);
+      font-weight: 300;
+      letter-spacing: 0.32em;
+      color: rgba(255,255,255,0.78);
+      text-transform: uppercase;
+      margin-bottom: 52px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 38px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: #c8960c;
+      color: #fff;
+      border: 2px solid #c8960c;
+      box-shadow: 0 4px 20px rgba(200,150,12,0.35);
+    }
+
+    .btn-primary:hover {
+      background: #e0a90e;
+      border-color: #e0a90e;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(200,150,12,0.5);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.75);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.12);
+      border-color: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* Slide dots */
+    .dots {
+      position: absolute;
+      bottom: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      cursor: pointer;
+      transition: background 0.4s ease, transform 0.4s ease;
+    }
+
+    .dot.active {
+      background: #c8960c;
+      transform: scale(1.4);
+    }
+
+    /* Scroll hint arrow */
+    .scroll-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0.45;
+      animation: bounce 2s infinite;
+    }
+
+    .scroll-hint span {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .scroll-hint svg { color: #fff; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ════════════════════════════════
+       OUR WORK SECTION
+    ════════════════════════════════ */
+    #work {
+      background: #141414;
+      padding: 90px 48px 100px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      color: #c8960c;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .section-divider {
+      width: 48px;
+      height: 3px;
+      background: #c8960c;
+      margin: 18px auto 0;
+      border-radius: 2px;
+    }
+
+    /* Project grid — 3 columns */
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Each project card */
+    .project-card {
+      background: #1c1c1c;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #2a2a2a;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+    }
+
+    /* ── Per-card photo slider ── */
+    .photo-slider {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #222;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Each individual photo inside the slider */
+    .photo-slider .slide-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .photo-slider .slide-img.active {
+      opacity: 1;
+    }
+
+    /* Placeholder shown when no images are added */
+    .photo-slider .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .photo-slider .placeholder svg {
+      width: 36px;
+      height: 36px;
+      stroke: #2e2e2e;
+    }
+
+    .photo-slider .placeholder span {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #2e2e2e;
+    }
+
+    /* Left / right arrows on each card */
+    .slide-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s, background 0.2s;
+    }
+
+    .photo-slider:hover .slide-arrow { opacity: 1; }
+
+    .slide-arrow:hover { background: #c8960c; }
+    .slide-arrow.prev  { left: 8px; }
+    .slide-arrow.next  { right: 8px; }
+
+    /* Photo counter badge — e.g. "2 / 5" */
+    .slide-counter {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      z-index: 5;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.75);
+      background: rgba(0,0,0,0.5);
+      padding: 2px 7px;
+      border-radius: 20px;
+      pointer-events: none;
+    }
+
+    /* Project details */
+    .project-info {
+      padding: 20px 22px 24px;
+    }
+
+    .project-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #fff;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .project-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.03em;
+    }
+
+    .meta-row svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+      stroke: #c8960c;
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Back-to-top */
+    .back-top {
+      display: flex;
+      justify-content: center;
+      margin-top: 64px;
+    }
+
+    .back-top a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .back-top a:hover { color: #c8960c; }
+
+    /* Footer */
+    .site-footer {
+      background: #0d0d0d;
+      text-align: center;
+      padding: 24px;
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.25);
+      text-transform: uppercase;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .work-grid { grid-template-columns: repeat(2, 1fr); }
+      #work { padding: 72px 24px 80px; }
+    }
+
+    @media (max-width: 560px) {
+      .work-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page" id="page">
+
+  <!-- ══ HERO ══ -->
+  <section class="hero">
+
+    <div class="slides" id="slides">
+      <div class="slide active"></div>
+      <div class="slide"></div>
+      <div class="slide"></div>
+      <div class="slide"></div>
+    </div>
+
+    <div class="overlay"></div>
+
+    <div class="content">
+      <div class="logo-line">
+        <img class="logo-icon" src="logo.png" alt="CMC Construct logo" />
+        <span class="brand">CMC Construct</span>
+      </div>
+
+      <p class="tagline">Building excellence &nbsp;·&nbsp; Since day one</p>
+
+      <div class="actions">
+        <a href="#work" class="btn btn-secondary" id="seeWorkBtn">See Our Work</a>
+        <a href="#quote" class="btn btn-primary">Get a Quote</a>
+      </div>
+    </div>
+
+    <div class="dots" id="dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+
+    <div class="scroll-hint">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </div>
+
+  </section>
+
+  <!-- ══ OUR WORK ══ -->
+  <section id="work">
+
+    <div class="section-header">
+      <p class="section-label">Portfolio</p>
+      <h2 class="section-title">Our Work</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <!--
+      ══ HOW TO ADD A PROJECT ══
+      Copy one full <div class="project-card">…</div> block.
+      Inside .photo-slider, add <img class="slide-img"> tags for each photo.
+      The first image gets class="slide-img active", the rest just "slide-img".
+      Fill in the name, address and duration. Arrows & counter appear automatically.
+    -->
+    <div class="work-grid">
+
+      <!-- CARD TEMPLATE — copy & paste to add more projects -->
+      <div class="project-card">
+        <div class="photo-slider">
+          <img class="slide-img active" src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <!-- add more <img class="slide-img"> here -->
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Add Photos</span>
+          </div>
+          <button class="slide-arrow prev" aria-label="Previous photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="slide-arrow next" aria-label="Next photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <span class="slide-counter"></span>
+        </div>
+        <div class="project-info">
+          <p class="project-name">Project Name</p>
+          <div class="project-meta">
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span>Address, City</span>
+            </div>
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Duration: — weeks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="photo-slider">
+          <img class="slide-img active" src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Add Photos</span>
+          </div>
+          <button class="slide-arrow prev" aria-label="Previous photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="slide-arrow next" aria-label="Next photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <span class="slide-counter"></span>
+        </div>
+        <div class="project-info">
+          <p class="project-name">Project Name</p>
+          <div class="project-meta">
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span>Address, City</span>
+            </div>
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Duration: — weeks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="photo-slider">
+          <img class="slide-img active" src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Add Photos</span>
+          </div>
+          <button class="slide-arrow prev" aria-label="Previous photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="slide-arrow next" aria-label="Next photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <span class="slide-counter"></span>
+        </div>
+        <div class="project-info">
+          <p class="project-name">Project Name</p>
+          <div class="project-meta">
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span>Address, City</span>
+            </div>
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Duration: — weeks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="photo-slider">
+          <img class="slide-img active" src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Add Photos</span>
+          </div>
+          <button class="slide-arrow prev" aria-label="Previous photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="slide-arrow next" aria-label="Next photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <span class="slide-counter"></span>
+        </div>
+        <div class="project-info">
+          <p class="project-name">Project Name</p>
+          <div class="project-meta">
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span>Address, City</span>
+            </div>
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Duration: — weeks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="photo-slider">
+          <img class="slide-img active" src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Add Photos</span>
+          </div>
+          <button class="slide-arrow prev" aria-label="Previous photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="slide-arrow next" aria-label="Next photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <span class="slide-counter"></span>
+        </div>
+        <div class="project-info">
+          <p class="project-name">Project Name</p>
+          <div class="project-meta">
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span>Address, City</span>
+            </div>
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Duration: — weeks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="photo-slider">
+          <img class="slide-img active" src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Add Photos</span>
+          </div>
+          <button class="slide-arrow prev" aria-label="Previous photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="slide-arrow next" aria-label="Next photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <span class="slide-counter"></span>
+        </div>
+        <div class="project-info">
+          <p class="project-name">Project Name</p>
+          <div class="project-meta">
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span>Address, City</span>
+            </div>
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Duration: — weeks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="photo-slider">
+          <img class="slide-img active" src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Add Photos</span>
+          </div>
+          <button class="slide-arrow prev" aria-label="Previous photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="slide-arrow next" aria-label="Next photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <span class="slide-counter"></span>
+        </div>
+        <div class="project-info">
+          <p class="project-name">Project Name</p>
+          <div class="project-meta">
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span>Address, City</span>
+            </div>
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Duration: — weeks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="photo-slider">
+          <img class="slide-img active" src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Add Photos</span>
+          </div>
+          <button class="slide-arrow prev" aria-label="Previous photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="slide-arrow next" aria-label="Next photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <span class="slide-counter"></span>
+        </div>
+        <div class="project-info">
+          <p class="project-name">Project Name</p>
+          <div class="project-meta">
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span>Address, City</span>
+            </div>
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Duration: — weeks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="photo-slider">
+          <img class="slide-img active" src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <img class="slide-img"        src="" alt="" onerror="this.style.display='none'" />
+          <div class="placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Add Photos</span>
+          </div>
+          <button class="slide-arrow prev" aria-label="Previous photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="slide-arrow next" aria-label="Next photo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <span class="slide-counter"></span>
+        </div>
+        <div class="project-info">
+          <p class="project-name">Project Name</p>
+          <div class="project-meta">
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+              <span>Address, City</span>
+            </div>
+            <div class="meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Duration: — weeks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.work-grid -->
+
+    <div class="back-top">
+      <a href="#page">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        Back to top
+      </a>
+    </div>
+
+  </section>
+
+  <footer class="site-footer">
+    CMC Construct &nbsp;·&nbsp; Professional Construction Services
+  </footer>
+
+</div><!-- /.page -->
+
+<script>
+  // ── Hero slideshow ──
+  const slides = document.querySelectorAll('.slide');
+  const dots   = document.querySelectorAll('.dot');
+  let current  = 0;
+  const total  = slides.length;
+
+  function goTo(index) {
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = (index + total) % total;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+  }
+
+  setInterval(() => goTo(current + 1), 5000);
+  dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+
+  document.getElementById('seeWorkBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('work').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // ── Per-card photo sliders ──
+  document.querySelectorAll('.photo-slider').forEach(function(slider) {
+    const imgs = Array.from(slider.querySelectorAll('.slide-img'));
+    const counter = slider.querySelector('.slide-counter');
+    const prevBtn = slider.querySelector('.slide-arrow.prev');
+    const nextBtn = slider.querySelector('.slide-arrow.next');
+
+    // Filter out images with empty/missing src
+    const realImgs = imgs.filter(function(img) {
+      return img.src && img.src !== window.location.href;
+    });
+
+    if (realImgs.length === 0) return; // no photos yet — keep placeholder visible
+
+    // Hide placeholder once we have real images
+    const ph = slider.querySelector('.placeholder');
+    if (ph) ph.style.display = 'none';
+
+    let idx = 0;
+
+    function show(i) {
+      realImgs[idx].classList.remove('active');
+      idx = (i + realImgs.length) % realImgs.length;
+      realImgs[idx].classList.add('active');
+      counter.textContent = (idx + 1) + ' / ' + realImgs.length;
+      prevBtn.style.display = realImgs.length > 1 ? '' : 'none';
+      nextBtn.style.display = realImgs.length > 1 ? '' : 'none';
+    }
+
+    show(0);
+    prevBtn.addEventListener('click', function(e) { e.stopPropagation(); show(idx - 1); });
+    nextBtn.addEventListener('click', function(e) { e.stopPropagation(); show(idx + 1); });
+  });
+</script>
+
+</body>
+</html>
